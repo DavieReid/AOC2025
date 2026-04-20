@@ -14,21 +14,29 @@ type Instruction struct {
 }
 
 type Dial struct {
-	Min     int
-	Max     int
-	Current int
-	Start   int
+	Max           int
+	Current       int
+	Start         int
+	FullRotations int
 }
 
 func (d *Dial) Turn(i Instruction) {
-
+	var next = 0
 	if i.Direction == 'L' {
-		d.Current = ((d.Current-i.Distance)%(d.Max+1) + (d.Max + 1)) % (d.Max + 1)
+		next = d.Current - i.Distance
 	}
 
 	if i.Direction == 'R' {
-		d.Current = (d.Current + i.Distance) % (d.Max + 1)
+		next = d.Current + i.Distance
 	}
+
+	if next < 0 && next != 0 {
+		d.FullRotations++
+		next = next + 100
+
+	}
+	d.FullRotations += next % d.Max
+	d.Current = ((next)%(d.Max) + (d.Max)) % (d.Max)
 
 }
 
@@ -38,10 +46,9 @@ func (d *Dial) AtZero() bool {
 
 func main() {
 
-	dial := Dial{Min: 0, Max: 99, Current: 50, Start: 50}
-	var instructions = make([]Instruction, 4768)
-
-	file, err := os.Open("input.txt")
+	dial := Dial{Max: 100, Current: 50, Start: 50}
+	var instructions = make([]Instruction, 0)
+	file, err := os.Open("sample.txt")
 
 	if err != nil {
 		fmt.Println("Error opening file:", err)
@@ -73,6 +80,6 @@ func main() {
 		}
 	}
 
-	fmt.Printf("PASSWORD IS: %d\n", password)
+	fmt.Printf("PASSWORD IS: %d\n", password+dial.FullRotations)
 
 }
